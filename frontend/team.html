@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Management — TaskFlow</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+    <main class="main-content">
+      <div id="topbarMount"></div>
+      <div class="page-body">
+        <div class="toolbar">
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="teamSearch" class="form-control" placeholder="Search team members by name, email, or role..." />
+          </div>
+          <button type="button" class="btn btn-primary" id="openAddMemberBtn">+ Add Team Member</button>
+        </div>
+
+        <div class="team-grid" id="teamGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Team Member Modal -->
+  <div class="modal-backdrop" id="addMemberModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Add Team Member</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="addMemberForm">
+        <div class="modal-body">
+          <div id="addMemberAlert" class="alert"></div>
+          <div class="form-group">
+            <label class="form-label" for="memberName">Full Name</label>
+            <input type="text" id="memberName" class="form-control" placeholder="e.g. Ananya Iyer" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="memberEmail">Email Address</label>
+            <input type="email" id="memberEmail" class="form-control" placeholder="ananya@taskflow.io" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="memberRole">Role</label>
+              <select id="memberRole" class="form-select">
+                <option value="Developer">Developer</option>
+                <option value="Designer">Designer</option>
+                <option value="Project Manager">Project Manager</option>
+                <option value="Member">Member</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="memberPassword">Initial Password</label>
+              <input type="password" id="memberPassword" class="form-control" value="Welcome123!" minlength="6" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="memberProject">Assign to Project (Optional)</label>
+            <select id="memberProject" class="form-select">
+              <option value="">None (Add to workspace only)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/socket.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/team.js"></script>
+</body>
+</html>

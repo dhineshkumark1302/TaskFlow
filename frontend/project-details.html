@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Details — TaskFlow</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+    <main class="main-content">
+      <div id="topbarMount"></div>
+      <div class="page-body">
+        <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <a href="projects.html" class="btn btn-secondary btn-sm">&larr; Back to Projects</a>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="editThisProjectBtn">Edit Project</button>
+            <button type="button" class="btn btn-primary btn-sm" id="addProjectTaskBtn">+ Add Task</button>
+          </div>
+        </div>
+
+        <!-- Project Summary Header Card -->
+        <section class="card" id="projectHeaderCard" style="margin-bottom:22px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+            <div style="max-width:680px;">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                <h2 id="detailProjectName">Loading project...</h2>
+                <span id="detailProjectPriority"></span>
+              </div>
+              <p id="detailProjectDesc" style="color:var(--text-secondary);font-size:0.93rem;"></p>
+              <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:12px;font-size:0.84rem;color:var(--text-muted);">
+                <span>Start: <strong id="detailStartDate">-</strong></span>
+                <span>Deadline: <strong id="detailDeadline">-</strong></span>
+                <span>Owner: <strong id="detailOwner">-</strong></span>
+              </div>
+            </div>
+            <div style="min-width:220px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:6px;">
+                <span>Overall Progress</span>
+                <strong id="detailProgressPct">0%</strong>
+              </div>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="detailProgressBar" style="width:0%"></div>
+              </div>
+              <p id="detailTaskSummary" style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;">0 / 0 tasks completed</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Team Members + Task Status Chart -->
+        <section class="dashboard-grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Project Team Members</h3>
+              <button type="button" class="btn btn-secondary btn-sm" id="manageMembersBtn">+ Manage Members</button>
+            </div>
+            <div class="list-stack" id="projectMembersList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Task Breakdown</h3>
+            </div>
+            <div class="chart-wrap" style="height:220px;">
+              <canvas id="projectDetailChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Project Tasks Kanban Preview -->
+        <section>
+          <div class="card-header" style="margin-bottom:14px;">
+            <h3>Project Kanban Board</h3>
+            <a id="openFullKanbanLink" href="tasks.html" class="btn btn-secondary btn-sm">Open Full Filterable Board</a>
+          </div>
+          <div class="kanban-board" id="detailKanbanBoard">
+            <div class="kanban-column" data-status="TO DO">
+              <div class="kanban-col-header">
+                <div class="kanban-col-title"><span class="col-dot todo"></span> TO DO</div>
+                <span class="col-count" id="colCountTodo">0</span>
+              </div>
+              <div class="kanban-list" id="colListTodo"></div>
+            </div>
+            <div class="kanban-column" data-status="IN PROGRESS">
+              <div class="kanban-col-header">
+                <div class="kanban-col-title"><span class="col-dot progress"></span> IN PROGRESS</div>
+                <span class="col-count" id="colCountProgress">0</span>
+              </div>
+              <div class="kanban-list" id="colListProgress"></div>
+            </div>
+            <div class="kanban-column" data-status="COMPLETED">
+              <div class="kanban-col-header">
+                <div class="kanban-col-title"><span class="col-dot completed"></span> COMPLETED</div>
+                <span class="col-count" id="colCountCompleted">0</span>
+              </div>
+              <div class="kanban-list" id="colListCompleted"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Manage Members / Edit Project Modal -->
+  <div class="modal-backdrop" id="membersModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Update Project &amp; Team Members</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="editProjectForm">
+        <div class="modal-body">
+          <div id="editProjectAlert" class="alert"></div>
+          <div class="form-group">
+            <label class="form-label" for="epName">Project Name</label>
+            <input type="text" id="epName" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="epDesc">Description</label>
+            <textarea id="epDesc" class="form-control" rows="2" required></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="epStart">Start Date</label>
+              <input type="date" id="epStart" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="epDeadline">Deadline</label>
+              <input type="date" id="epDeadline" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="epPriority">Priority</label>
+            <select id="epPriority" class="form-select">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Team Members</label>
+            <div class="member-checkbox-list" id="epMembersList"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Add Task Modal -->
+  <div class="modal-backdrop" id="quickTaskModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Add Task to Project</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="quickTaskForm">
+        <div class="modal-body">
+          <div id="quickTaskAlert" class="alert"></div>
+          <div class="form-group">
+            <label class="form-label" for="qtTitle">Task Title</label>
+            <input type="text" id="qtTitle" class="form-control" placeholder="e.g. Build Login API" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qtDesc">Description</label>
+            <textarea id="qtDesc" class="form-control" rows="3" placeholder="Task details..."></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="qtAssignee">Assign To</label>
+              <select id="qtAssignee" class="form-select"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="qtPriority">Priority</label>
+              <select id="qtPriority" class="form-select">
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+                <option value="Urgent">Urgent</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="qtStart">Start Date</label>
+              <input type="date" id="qtStart" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="qtDue">Due Date</label>
+              <input type="date" id="qtDue" class="form-control" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/socket.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/project-details.js"></script>
+</body>
+</html>
